@@ -1,0 +1,66 @@
+{
+  "name": "@openverb/meme",
+  "version": "0.1.0",
+  "description": "Meme Coding for OpenVerb: memes and emojis as a visual language for OpenVerb actions. Parse meme flows, check them, compile them to .ov, and run them on any OpenVerb executor.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "SPEC.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sgthancel/openverb-meme.git"
+  },
+  "keywords": [
+    "openverb",
+    "meme-coding",
+    "visual-programming",
+    "emoji",
+    "no-code",
+    "workflow",
+    "ai-agent",
+    "llm",
+    "dsl"
+  ],
+  "author": "sgthancel",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/sgthancel/openverb-meme/issues"
+  },
+  "homepage": "https://github.com/sgthancel/openverb-meme#readme",
+  "dependencies": {
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@openverb/format": "^2.0.0-beta.3",
+    "openverb": "^0.1.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0"
+  }
+}
