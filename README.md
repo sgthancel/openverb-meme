@@ -21,6 +21,27 @@ OpenVerb is the execution standard; the memes are how people (and AIs) read and 
 npm install @openverb/meme
 ```
 
+## What you can build with it
+
+The idea behind Meme Coding: **you build something by chaining memes together, and the chain is the program.** No syntax, no generated code to debug. Each meme is a real action, so a flow like this one actually runs:
+
+```
+👀 → 🧠 → 🔀 →[urgent] 📨 → 🎉
+          🔀 →[later] 🧱 → 🎉
+```
+
+"When a message comes in, have AI read it; email the team if it's urgent, otherwise save it."
+
+This package is the engine for that, as a building block for your own idea:
+
+- **A visual workflow builder in your app.** Give your users a canvas of memes (like Zapier steps). You decide what each meme does in your app: register a handler for `email.send`, `db.query`, `payment.charge`. The package reads what they built, tells them what's wrong in plain words ("💳 Payment goes nowhere"), and runs it step by step. You don't write a workflow engine.
+- **Teaching programming.** Sequence, choices (🔀), loops (🔁) and error handling (🤯) as pictures kids and beginners understand, and flows that really run, so they see their "code" work.
+- **Safer AI agents.** Instead of letting an AI write free-form code, have it write a short meme flow. `checkFlow` rejects anything invalid, and `runFlow` only runs the actions your app has registered. Meme flows are also far shorter for a model to produce than code.
+- **A precise blueprint for code generators.** When you do want generated code, a checked meme flow says exactly what to build, step by step, instead of a loose description.
+- **Portable automations.** Save a flow as an OpenVerb `.ov` file. The same file can be shown as memes, a diagram or text, and run by any OpenVerb tool.
+
+What it doesn't do on its own: it doesn't send email or charge cards. Your app (or an OpenVerb library) supplies those actions; the package connects them into something people can build with memes.
+
 ## Quick start
 
 ```ts
