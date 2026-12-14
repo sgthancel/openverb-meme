@@ -71,7 +71,7 @@ function parseText(text: string, registry: MemeRegistry): ParseResult {
     const s = rawLine.trim();
     if (!s || s.startsWith("//") || /^#(\s|$)/.test(s)) return;
     const header = s.match(/^(name|description):\s*(.*)$/i);
-    if (header && !ARROW.test(s)) {
+    if (header) {
       flow[header[1].toLowerCase() as "name" | "description"] = header[2].trim();
       return;
     }

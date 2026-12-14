@@ -32,10 +32,18 @@ describe("packs and registry", () => {
     expect(r.conflicts[0]).toMatch(/💳/);
     expect(r.get("💳")?.id).toBe("pay"); // the first pack keeps it
     expect(r.get("cash")?.verb).toBe("payment.cash"); // still reachable by id
+    expect(checkPack({ id: "p", name: "P", version: "1", memes: [null as any] })).toEqual(['pack "p": every meme must be an object']);
   });
 });
 
 describe("parsing text", () => {
+  it("a name: or description: line may contain an arrow", () => {
+    const { flow } = parseFlow("name: Form -> Success\ndescription: 🧾 → 🎉\n🧾 → 🎉", registry);
+    expect(flow.name).toBe("Form -> Success");
+    expect(flow.description).toBe("🧾 → 🎉");
+    expect(flow.nodes.map((n) => n.id)).toEqual(["form", "success"]);
+  });
+
   it("reads the spec's checkout example", () => {
     const { flow, issues } = parseFlow("name: Stripe checkout\n🧾 → 👍 → 🔑 → 💳 → 🎉\n🔑 → 😡\n💳 → 🤯\n", registry);
     expect(issues).toEqual([]);

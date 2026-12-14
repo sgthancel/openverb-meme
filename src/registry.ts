@@ -14,8 +14,12 @@ export function checkPack(pack: MemePack): string[] {
   const ids = new Set<string>();
   const symbols = new Set<string>();
   for (const m of pack.memes || []) {
-    const where = `pack "${pack.id}", meme "${m?.id}"`;
-    if (!ID.test(m?.id || "")) problems.push(`${where}: id must be lowercase letters, numbers and dashes`);
+    if (!m || typeof m !== "object") {
+      problems.push(`pack "${pack.id}": every meme must be an object`);
+      continue;
+    }
+    const where = `pack "${pack.id}", meme "${m.id}"`;
+    if (!ID.test(m.id || "")) problems.push(`${where}: id must be lowercase letters, numbers and dashes`);
     if (ids.has(m.id)) problems.push(`${where}: duplicate id`);
     ids.add(m.id);
     if (!m.symbol?.trim()) problems.push(`${where}: needs a symbol`);
