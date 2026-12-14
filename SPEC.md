@@ -77,7 +77,7 @@ Start at the starting step. For each step:
 
 - **action / trigger:** run its verb with resolved params. On failure, follow its error connection; with none, the run ends with outcome `error`.
 - **wait (`flow.wait`):** pause `ms`, or `seconds` × 1000.
-- **branch / loop / several ways out:** choose by the host's `choose` callback, or by a `{ choice: "name" }` result from the step, else a way out named `else`/`default`, else the first.
+- **branch / loop / several ways out:** choose by the host's `choose` callback, else by a `{ choice: "name" }` result (an action with several ways out uses its own result; a 🔀 / 🔁 uses the result of the action step run right before it), else a way out named `else`/`default`, else the first.
 - **success / denied / error:** end with that outcome.
 
 Hosts set a step limit (default 1000); exceeding it ends the run as `incomplete`.

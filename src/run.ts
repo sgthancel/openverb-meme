@@ -118,6 +118,7 @@ export async function runFlow(flow: MemeFlow, registry: MemeRegistry, options: R
   };
 
   let current: MemeNode | undefined = flow.nodes.find((n) => !hasIncoming.has(n.id));
+  let previous: unknown; // the last step's result, which a 🔀 / 🔁 after it can choose by
   while (current) {
     if (steps.length >= maxSteps) return { outcome: "incomplete", endedAt: current.id, steps, message: `Stopped after ${maxSteps} steps` };
     const node: MemeNode = current;
@@ -156,6 +157,7 @@ export async function runFlow(flow: MemeFlow, registry: MemeRegistry, options: R
       record({ ...base, status: "error", error: failed });
       const handler = flow.edges.find((e) => e.from === node.id && e.onError);
       if (!handler) return { outcome: "error", endedAt: node.id, steps, message: failed };
+      previous = results[node.id];
       current = byId.get(handler.to);
       continue;
     }
@@ -169,8 +171,9 @@ export async function runFlow(flow: MemeFlow, registry: MemeRegistry, options: R
       let pick: string | undefined;
       if (options.choose) pick = await options.choose({ node, meme, options: names, results });
       else {
-        // A step can choose by returning { choice: "name" }.
-        const fromData = (data as any)?.choice;
+        // A step can choose by returning { choice: "name" }: an action with several ways out
+        // chooses for itself; a 🔀 / 🔁 (which runs nothing) uses the step before it.
+        const fromData = ((meme.role === "branch" || meme.role === "loop" ? previous : data) as any)?.choice;
         pick = typeof fromData === "string" && names.includes(fromData) ? fromData : names.find((n) => n === "else" || n === "default") ?? names[0];
       }
       edge = outs.find((e) => optionName(e) === pick);
@@ -179,6 +182,7 @@ export async function runFlow(flow: MemeFlow, registry: MemeRegistry, options: R
       results[node.id] = { ...(typeof data === "object" && data ? data : { value: data }), choice: pick };
     }
     record({ ...base, status: "success", ...(data !== undefined && data !== null ? { data } : {}), ...(chose ? { chose } : {}) });
+    if (meme.role === "action" || meme.role === "trigger") previous = data;
     current = edge ? byId.get(edge.to) : undefined;
   }
   return { outcome: "incomplete", steps, message: "The flow stopped without reaching an ending" };

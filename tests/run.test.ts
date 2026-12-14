@@ -54,6 +54,21 @@ describe("runFlow", () => {
     expect(byData.outcome).toBe("denied");
   });
 
+  it("a 🔀 chooses by the { choice } the step before it returned (the README's triage flow)", async () => {
+    const triage = flow("👀 → 🧠 → 🔀 →[urgent] 📨 → 🎉\n          🔀 →[later] 🧱 → 🎉");
+    for (const choice of ["urgent", "later"]) {
+      const { executor, calls } = fakeExecutor([], { "ai.generate": { choice } });
+      const r = await runFlow(triage, registry, { executor });
+      expect(r.outcome).toBe("success");
+      expect(r.steps.find((s) => s.meme === "switch")?.chose).toBe(choice);
+      expect(calls.at(-1)?.verb).toBe(choice === "urgent" ? "email.send" : "db.query");
+    }
+    // A 🔀 doesn't pick up a choice from further back than the step right before it.
+    const later = flow("🧠 → 📡 → 🔀 →[a] 🎉\n🔀 →[b] 😡");
+    const r = await runFlow(later, registry, { executor: fakeExecutor([], { "ai.generate": { choice: "b" } }).executor });
+    expect(r.outcome).toBe("success");
+  });
+
   it("fills ${inputs.x} and ${step.field} in params", async () => {
     const f = flow("🧠 → 📨 → 🎉");
     f.nodes[0].params = { prompt: "Write a welcome for ${inputs.name}" };
@@ -89,7 +104,7 @@ describe("runFlow", () => {
   });
 
   it("works with the real openverb executor and a verb library made from the pack", async () => {
-    const executor = createExecutor(packToVerbLibrary(corePack) as any);
+    const executor = createExecutor(packToVerbLibrary(corePack));
     const sent: unknown[] = [];
     executor.register("email.send", async (params: any) => {
       sent.push(params);

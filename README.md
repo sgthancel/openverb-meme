@@ -85,7 +85,7 @@ Flows can also be JSON: this package's format, the [Meme Coding spec v0.1](./SPE
 
 `runFlow` walks the flow. Action memes go to your executor; flow memes are handled for you:
 
-- **🔀 / 🔁** choose a way out: through your `choose` callback, or a step can return `{ choice: "name" }`;
+- **🔀 / 🔁** choose a way out: through your `choose` callback, or by the `{ choice: "name" }` the step right before them returned (in `🧠 → 🔀 →[urgent] 📨`, 🧠 returns `{ choice: "urgent" }`). With neither, a way out named `else` or `default` is taken, else the first;
 - **💤** waits (`params: { seconds: 5 }`);
 - **🎉 😡 🤯** end the run with that outcome;
 - a failing step follows its 🤯 connection, or the run ends as `error`.
