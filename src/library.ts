@@ -1,6 +1,6 @@
 import type { MemePack } from "./types";
 
-/** The OpenVerb verb library shape (same as the `openverb` package's VerbLibrary). */
+/** The OpenVerb verb library shape, assignable to the `openverb` package's VerbLibrary. */
 export interface VerbLibrary {
   namespace: string;
   version: string;
@@ -9,7 +9,7 @@ export interface VerbLibrary {
     name: string;
     category: string;
     description: string;
-    params: Record<string, { type: string; description?: string; required?: boolean }>;
+    params: Record<string, { type: string; description: string; required: boolean }>;
   }>;
 }
 
@@ -27,7 +27,7 @@ export function packToVerbLibrary(pack: MemePack): VerbLibrary {
       name: m.verb,
       category: m.verb.split(".")[0],
       description: `${m.symbol} ${m.label}${m.description ? `: ${m.description}` : ""}`,
-      params: Object.fromEntries(Object.entries(m.params ?? {}).map(([k, p]) => [k, { type: p.type, ...(p.description ? { description: p.description } : {}), ...(p.required ? { required: true } : {}) }])),
+      params: Object.fromEntries(Object.entries(m.params ?? {}).map(([k, p]) => [k, { type: p.type, description: p.description ?? "", required: p.required === true }])),
     });
   }
   return { namespace: `meme.${pack.id}`, version: pack.version, description: pack.description, verbs: [...verbs.values()] };
