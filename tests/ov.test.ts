@@ -18,6 +18,16 @@ describe(".ov compile and decompile", () => {
     expect(parsed.actions.find((a) => a.verb === "payment.charge")?.description).toBe("💳 Payment");
   });
 
+  it("writes plain YAML (no &anchors) and doesn't share objects with the flow", () => {
+    const { text, doc } = toOv(checkout, registry);
+    expect(text).not.toMatch(/[&*]a\d/);
+    expect(text.match(/amount: \$\{inputs\.amount\}/g)).toHaveLength(2); // in actions and in metadata.meme
+    (doc.actions.find((a) => a.verb === "payment.charge")!.params as any).currency = "eur";
+    doc.metadata!.meme.nodes[0].label = "changed";
+    expect(checkout.nodes.find((n) => n.id === "pay")!.params!.currency).toBe("usd");
+    expect(checkout.nodes[0].label).toBeUndefined();
+  });
+
   it("named choices become conditions", () => {
     const { doc } = toOv(parseFlow("🧾 → 🔀 →[yes] 🎉\n🔀 →[no] 😡", registry).flow, registry);
     expect(doc.actions.find((a) => a.verb === "flow.deny")?.condition).toBe('${switch.choice} == "no"');

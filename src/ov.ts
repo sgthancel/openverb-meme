@@ -23,6 +23,8 @@ export interface OvDocument {
   actions: OvAction[];
 }
 
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
 /** A step id as a .ov variable name (letters, digits, underscore). */
 const varName = (id: string) => id.replace(/[^A-Za-z0-9_]/g, "_").replace(/^(\d)/, "_$1");
 
@@ -74,7 +76,7 @@ export function toOv(flow: MemeFlow, registry: MemeRegistry): { doc: OvDocument;
     return {
       verb: meme?.verb ?? `custom.${node.meme}`,
       description: `${meme?.symbol ?? "?"} ${node.label || meme?.label || node.meme}`,
-      ...(node.params && Object.keys(node.params).length ? { params: node.params } : {}),
+      ...(node.params && Object.keys(node.params).length ? { params: clone(node.params) } : {}),
       returns: varName(node.id),
       ...(condition ? { condition } : {}),
     };
@@ -86,12 +88,13 @@ export function toOv(flow: MemeFlow, registry: MemeRegistry): { doc: OvDocument;
     ...(flow.description ? { description: flow.description } : {}),
     metadata: {
       created_with: "@openverb/meme",
-      meme: { format: MEME_FORMAT, version: MEME_FORMAT_VERSION, packs: [...packs], nodes: flow.nodes, edges: flow.edges },
+      meme: { format: MEME_FORMAT, version: MEME_FORMAT_VERSION, packs: [...packs], nodes: clone(flow.nodes), edges: clone(flow.edges) },
     },
     ...(inputs.size ? { inputs: Object.fromEntries([...inputs].map((i) => [i, { type: "string" }])) } : {}),
     actions,
   };
-  return { doc, text: stringifyYaml(doc, { lineWidth: 0 }) };
+  // aliasDuplicateObjects: write repeated values out in full, never as YAML &anchors / *aliases.
+  return { doc, text: stringifyYaml(doc, { lineWidth: 0, aliasDuplicateObjects: false }) };
 }
 
 /**
